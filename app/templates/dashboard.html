@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}PulseSearch · 대시보드{% endblock %}
+
+{% block content %}
+  <section class="hero-panel compact">
+    <div>
+      <p class="eyebrow">Real-time Dashboard</p>
+      <h1>검색 분석 대시보드</h1>
+      <p class="hero-copy">
+        Kafka 소비자가 Redis sorted set을 갱신해 인기 검색어와 클릭 문서를 집계합니다.
+      </p>
+    </div>
+  </section>
+
+  {% if not dashboard.analytics_available %}
+    <section class="warning-banner">
+      Redis가 일시적으로 불가능해서 분석 위젯을 비웠습니다. 검색 기능은 Elasticsearch로 계속 동작합니다.
+    </section>
+  {% endif %}
+
+  <section class="dashboard-grid">
+    <article class="dashboard-card">
+      <h2>Top Search Queries</h2>
+      <ol>
+        {% for item in dashboard.top_queries %}
+          <li>
+            <span>{{ item.label }}</span>
+            <strong>{{ item.score }}</strong>
+          </li>
+        {% else %}
+          <li class="muted-line">아직 검색 이벤트가 없습니다.</li>
+        {% endfor %}
+      </ol>
+    </article>
+
+    <article class="dashboard-card">
+      <h2>Top Clicked Documents</h2>
+      <ol>
+        {% for item in dashboard.top_documents %}
+          <li>
+            <a href="{{ item.detail_url }}">{{ item.label }}</a>
+            <strong>{{ item.score }}</strong>
+          </li>
+        {% else %}
+          <li class="muted-line">아직 클릭 이벤트가 없습니다.</li>
+        {% endfor %}
+      </ol>
+    </article>
+
+    <article class="dashboard-card">
+      <h2>Recent Events</h2>
+      <ul class="event-list">
+        {% for event in dashboard.recent_events %}
+          <li>
+            <div class="event-head">
+              <strong>{{ event.topic }}</strong>
+              <span>{{ event.occurred_at.strftime("%H:%M:%S") }}</span>
+            </div>
+            <code>{{ event.payload }}</code>
+          </li>
+        {% else %}
+          <li class="muted-line">최근 이벤트가 없습니다.</li>
+        {% endfor %}
+      </ul>
+    </article>
+
+    <article class="dashboard-card">
+      <h2>Cache Stats</h2>
+      <dl class="stats-list">
+        <div>
+          <dt>상태</dt>
+          <dd>{{ dashboard.cache_stats.get("status", "unknown") }}</dd>
+        </div>
+        <div>
+          <dt>Cached queries</dt>
+          <dd>{{ dashboard.cache_stats.get("cached_query_count", 0) }}</dd>
+        </div>
+        <div>
+          <dt>TTL</dt>
+          <dd>{{ dashboard.cache_stats.get("ttl_seconds", 0) }}s</dd>
+        </div>
+      </dl>
+    </article>
+  </section>
+{% endblock %}
+

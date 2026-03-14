@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}PulseSearch · 검색{% endblock %}
+
+{% block content %}
+  <section class="hero-panel">
+    <div>
+      <p class="eyebrow">Redis + Elasticsearch + Kafka Demo</p>
+      <h1>PulseSearch</h1>
+      <p class="hero-copy">
+        Elasticsearch로 검색하고, Redis에 결과를 캐시하고, Kafka 이벤트를 워커가 소비해
+        실시간 랭킹을 집계하는 데모입니다.
+      </p>
+    </div>
+    <form class="search-form" method="get" action="{{ request.url_for('home') }}">
+      <label for="q">검색어</label>
+      <div class="search-row">
+        <input
+          id="q"
+          name="q"
+          type="text"
+          value="{{ results.query }}"
+          placeholder="redis, kafka, analytics 같은 키워드를 입력하세요"
+        />
+        <button type="submit">Search</button>
+      </div>
+    </form>
+  </section>
+
+  {% if results.query %}
+    <section class="info-strip">
+      <span>{{ results.total }}건</span>
+      <span>{{ results.page }} / {{ results.page_count if results.page_count else 1 }} 페이지</span>
+      <span>{{ results.took_ms if results.took_ms is not none else "?" }}ms</span>
+      <span class="{{ 'cache-hit' if results.from_cache else 'cache-miss' }}">
+        {{ "Redis cache hit" if results.from_cache else "Elasticsearch live search" }}
+      </span>
+    </section>
+
+    <section class="results-grid">
+      {% for item in results.items %}
+        <article class="result-card">
+          <div class="result-meta">
+            <span>{{ item.category }}</span>
+            <span>score {{ "%.2f"|format(item.score or 0) }}</span>
+          </div>
+          <h2>
+            <a href="{{ request.url_for('track_document_click', document_id=item.id) }}{% if encoded_query %}?query={{ encoded_query }}{% endif %}">
+              {{ item.title }}
+            </a>
+          </h2>
+          <p>{{ item.summary }}</p>
+        </article>
+      {% else %}
+        <article class="empty-card">
+          <h2>검색 결과가 없습니다.</h2>
+          <p>다른 키워드로 다시 시도하거나 아래 예시를 눌러 보세요.</p>
+        </article>
+      {% endfor %}
+    </section>
+
+    {% if page_numbers %}
+      <nav class="pagination">
+        {% for page_number in page_numbers %}
+          <a
+            class="{{ 'active' if page_number == results.page else '' }}"
+            href="{{ request.url_for('home') }}?q={{ encoded_query }}&page={{ page_number }}"
+          >
+            {{ page_number }}
+          </a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <section class="empty-state">
+      <h2>예시 검색어</h2>
+      <div class="pill-row">
+        {% for query in example_queries %}
+          <a class="pill" href="{{ request.url_for('home') }}?q={{ query }}">{{ query }}</a>
+        {% endfor %}
+      </div>
+      <p>
+        첫 검색부터 `search.performed` 이벤트가 Kafka로 발행되고, 클릭 후에는
+        `search.clicked` 이벤트가 집계됩니다.
+      </p>
+    </section>
+  {% endif %}
+{% endblock %}
+

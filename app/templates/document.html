@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}PulseSearch · {{ document.title }}{% endblock %}
+
+{% block content %}
+  <article class="document-panel">
+    <div class="result-meta">
+      <span>{{ document.category }}</span>
+      <span>{{ document.id }}</span>
+    </div>
+    <h1>{{ document.title }}</h1>
+    <p class="document-summary">{{ document.summary }}</p>
+    <div class="pill-row">
+      {% for tag in document.tags %}
+        <span class="pill muted">{{ tag }}</span>
+      {% endfor %}
+    </div>
+    <div class="document-body">
+      <p>{{ document.content }}</p>
+    </div>
+    <a class="back-link" href="{{ request.url_for('home') }}">검색으로 돌아가기</a>
+  </article>
+{% endblock %}
+

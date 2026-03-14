@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}PulseSearch{% endblock %}</title>
+    <link rel="stylesheet" href="{{ request.url_for('static', path='styles.css') }}" />
+  </head>
+  <body>
+    <div class="page-backdrop"></div>
+    <header class="shell-header">
+      <a class="brand" href="{{ request.url_for('home') }}">PulseSearch</a>
+      <nav class="shell-nav">
+        <a href="{{ request.url_for('home') }}">검색</a>
+        <a href="{{ request.url_for('dashboard') }}">대시보드</a>
+        <a href="{{ request.url_for('health') }}">헬스</a>
+      </nav>
+    </header>
+    <main class="page-shell">
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="shell-footer">
+      <span>FastAPI · Elasticsearch · Redis · Kafka</span>
+      <span>Local demo stack for real-time search analytics</span>
+    </footer>
+  </body>
+</html>
+
