@@ -117,6 +117,20 @@ PulseSearch는 검색 기능 뒤에서 어떤 일이 벌어지는지 한 번에 
 - `http://localhost:8081/health`
   - 워커 헬스 체크
 
+## 화면 예시
+
+### 검색 결과 화면
+
+`redis` 검색어를 입력했을 때 결과 목록, 응답 시간, 페이지 정보, Redis 캐시 hit 여부를 한 번에 보여줍니다.
+
+![PulseSearch 검색 결과](./docs/screenshots/search-results.png)
+
+### 분석 대시보드
+
+검색 이벤트와 클릭 이벤트가 워커를 거쳐 집계된 뒤, 인기 검색어와 상위 클릭 문서, 최근 이벤트 로그로 정리됩니다.
+
+![PulseSearch 대시보드](./docs/screenshots/dashboard.png)
+
 ## 빠르게 실행하기
 
 ### 1. 전체 스택 실행
